@@ -51,3 +51,4 @@ to docs, or any other relevant information.
 - Support propagating standalone Nexus operation links.
 - OpenTelemetry tracing support for standalone activities started from the client.
 - Doclink now links interfaces when they're re-exported from `private` to a public package.
+- Add support for Workflow Updates as Nexus Operations 

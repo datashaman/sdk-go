@@ -19,6 +19,11 @@ to docs, or any other relevant information.
 
 ## [Unreleased]
 
+### Added
+
+- Stand-alone activity-backed Nexus operations. `temporalnexus.MustNewTemporalOperation` can now
+  back an async Nexus operation with a stand-alone activity execution via `StartActivity` /
+  `StartUntypedActivity`. Activity-backed Nexus operations are also supported in `TestWorkflowEnvironment`.
 
 ## [1.46.0] - 2026-07-07
 

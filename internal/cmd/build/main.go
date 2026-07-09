@@ -168,6 +168,7 @@ func (b *builder) integrationTest() error {
 				"--dynamic-config-value", "history.enableChasmCallbacks=true",
 				"--dynamic-config-value", "frontend.ListWorkersEnabled=true",
 				"--dynamic-config-value", "activity.startDelayEnabled=true",
+				"--dynamic-config-value", "activity.enableCallbacks=true",
 			},
 		})
 		if err != nil {

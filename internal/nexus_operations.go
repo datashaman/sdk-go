@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"sync"
 
+	"github.com/google/uuid"
 	"github.com/nexus-rpc/sdk-go/nexus"
 	commonpb "go.temporal.io/api/common/v1"
 	"go.temporal.io/api/enums/v1"
@@ -799,6 +800,9 @@ func (t *testSuiteClientForNexusOperations) ExecuteActivity(ctx context.Context,
 	if set, ok := ctx.Value(IsWorkflowRunOpContextKey).(bool); !ok || !set {
 		panic("not implemented in the test environment")
 	}
+	if options.ID == "" {
+		return nil, fmt.Errorf("activity ID is required")
+	}
 	activityType, err := getValidatedActivityFunction(activity, args, t.env.GetRegistry())
 	if err != nil {
 		return nil, fmt.Errorf("cannot validate activity function: %w", err)
@@ -819,7 +823,7 @@ func (t *testSuiteClientForNexusOperations) ExecuteActivity(ctx context.Context,
 	}
 
 	activityID := options.ID
-	runID := t.env.workflowInfo.WorkflowExecution.RunID
+	runID := uuid.NewString()
 
 	if options.responseInfo != nil {
 		options.responseInfo.Link = &commonpb.Link{

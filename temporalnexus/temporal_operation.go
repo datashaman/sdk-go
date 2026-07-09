@@ -282,6 +282,10 @@ func startActivity[R any](
 	// Duplicated in links to be compatible with older servers that don't read links from callbacks.
 	internal.SetLinksOnStartActivityOptions(&activityOpts, links)
 	internal.SetOnConflictOptionsOnStartActivityOptions(&activityOpts)
+	// Supply the worker registry so ExecuteActivity resolves an activity function reference to its
+	// registered name (which may be a custom name); the client's own registry does not hold the
+	// worker's activity aliases.
+	internal.SetRegistryFromNexusOperationContext(&activityOpts, nctx)
 	responseInfo := internal.SetResponseInfoOnStartActivityOptions(&activityOpts)
 
 	handle, err := c.ExecuteActivity(ctx, activityOpts, activity, args...)

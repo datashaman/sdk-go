@@ -127,6 +127,10 @@ type (
 		// onConflictOptions configures behavior when ActivityIdConflictPolicy is USE_EXISTING and an
 		// activity with the same ID is already running. Only settable by the SDK - e.g. [temporalnexus.temporalOperation].
 		onConflictOptions *OnConflictOptions
+		// registry, when set, is used to resolve an activity function reference to its registered name
+		// instead of the client's own registry. Only settable by the SDK - e.g. [temporalnexus.temporalOperation]
+		// supplies the worker registry so activities registered under a custom name resolve from a Nexus operation.
+		registry *registry
 	}
 
 	// startActivityResponseInfo can be populated by the SDK to receive additional fields from the
@@ -481,7 +485,14 @@ func (wc *WorkflowClient) ExecuteActivity(ctx context.Context, options ClientSta
 		return nil, err
 	}
 
-	activityType, err := getValidatedActivityFunction(activity, args, wc.registry)
+	// Resolve the activity name against the registry supplied on the options when present (the worker
+	// registry, set by temporalnexus so custom-registered activity names resolve), falling back to the
+	// client's own registry.
+	registry := wc.registry
+	if options.registry != nil {
+		registry = options.registry
+	}
+	activityType, err := getValidatedActivityFunction(activity, args, registry)
 	if err != nil {
 		return nil, err
 	}
@@ -723,6 +734,17 @@ func SetOnConflictOptionsOnStartActivityOptions(opts *ClientStartActivityOptions
 		AttachRequestID:           true,
 		AttachCompletionCallbacks: true,
 		AttachLinks:               true,
+	}
+}
+
+// SetRegistryFromNexusOperationContext is an internal-only method for supplying the worker registry
+// (from a Nexus operation context) used to resolve an activity function reference to its registered
+// name. Without it, ExecuteActivity resolves against the client's own registry, which does not hold
+// the worker's activity aliases, so an activity registered under a custom name would be dispatched
+// under its raw Go function name.
+func SetRegistryFromNexusOperationContext(opts *ClientStartActivityOptions, nctx *NexusOperationContext) {
+	if nctx != nil {
+		opts.registry = nctx.registry
 	}
 }
 

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"strconv"
 	"sync"
 
@@ -81,6 +82,21 @@ func (nc *NexusOperationContext) ResponseLinks() []*commonpb.Link {
 
 func (nc *NexusOperationContext) ResolveWorkflowName(wf any) (string, error) {
 	return getWorkflowFunctionName(nc.registry, wf)
+}
+
+// ResolveActivityName resolves the registered name of an activity provided as either an activity
+// function reference or a string name. When given a function, it consults the worker's activity
+// registry so that activities registered under a custom name (via RegisterActivityWithOptions) are
+// dispatched with that name rather than the raw Go function name. Mirrors ResolveWorkflowName.
+func (nc *NexusOperationContext) ResolveActivityName(activity any) (string, error) {
+	switch getKind(reflect.TypeOf(activity)) {
+	case reflect.String:
+		return reflect.ValueOf(activity).String(), nil
+	case reflect.Func:
+		return getActivityFunctionName(nc.registry, activity), nil
+	default:
+		return "", fmt.Errorf("invalid activity: must be an activity function or name, got: %v", activity)
+	}
 }
 
 type nexusOperationEnvironment struct {

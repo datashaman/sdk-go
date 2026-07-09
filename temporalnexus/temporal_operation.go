@@ -233,6 +233,19 @@ func startActivity[R any](
 		return TemporalOperationResult[R]{}, nexus.NewHandlerErrorf(nexus.HandlerErrorTypeInternal, "internal error")
 	}
 
+	// Resolve the activity name against the worker's registry so that activities registered under a
+	// custom name are dispatched with that name. The client returned by GetClient carries an empty
+	// registry, so resolving via ExecuteActivity's client-side lookup would fall back to the raw Go
+	// function name and the server would fail to find the activity type.
+	activityName, err := nctx.ResolveActivityName(activity)
+	if err != nil {
+		return TemporalOperationResult[R]{}, &nexus.HandlerError{
+			Type:    nexus.HandlerErrorTypeBadRequest,
+			Message: "could not resolve activity name",
+			Cause:   err,
+		}
+	}
+
 	if activityOpts.TaskQueue == "" {
 		activityOpts.TaskQueue = nctx.TaskQueue
 	}
@@ -284,7 +297,7 @@ func startActivity[R any](
 	internal.SetOnConflictOptionsOnStartActivityOptions(&activityOpts)
 	responseInfo := internal.SetResponseInfoOnStartActivityOptions(&activityOpts)
 
-	handle, err := c.ExecuteActivity(ctx, activityOpts, activity, args...)
+	handle, err := c.ExecuteActivity(ctx, activityOpts, activityName, args...)
 	if err != nil {
 		return TemporalOperationResult[R]{}, err
 	}
